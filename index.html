@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Boxing Defense Timed Voice Drill</title>
+    <style>
+      :root {
+        --bg: #101213;
+        --card: #181c1d;
+        --card-soft: #202526;
+        --text: #f1eee7;
+        --muted: #a8afa9;
+        --line: #343b38;
+        --accent: #f26131;
+        --accent-deep: #c6401b;
+        --green: #42bf76;
+        --shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--text);
+        font-family: Arial, "Noto Sans Hebrew", sans-serif;
+        background:
+          radial-gradient(circle at 15% 10%, rgba(242, 97, 49, 0.23), transparent 34rem),
+          linear-gradient(140deg, #0d0f10 0%, #151a1b 100%);
+      }
+
+      .page {
+        width: min(1100px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 34px 0;
+      }
+
+      .drill-picker {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 22px;
+        padding: 14px 17px;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        background: rgba(24, 28, 29, 0.88);
+      }
+
+      .drill-picker label {
+        margin: 0;
+        color: var(--text);
+        font-size: 15px;
+        font-weight: bold;
+      }
+
+      .drill-picker select {
+        width: min(340px, 100%);
+        margin: 0;
+        direction: ltr;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+
+      .kicker {
+        display: inline-block;
+        margin-bottom: 10px;
+        color: var(--accent);
+        direction: ltr;
+        font-size: 13px;
+        font-weight: bold;
+        letter-spacing: 0.16em;
+      }
+
+      h1 {
+        margin: 0 0 9px;
+        font-size: clamp(34px, 5vw, 56px);
+        line-height: 1.05;
+      }
+
+      header p {
+        max-width: 510px;
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .session-badge {
+        flex-shrink: 0;
+        padding: 15px 20px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--card);
+        text-align: center;
+      }
+
+      .session-badge strong {
+        display: block;
+        direction: ltr;
+        color: var(--accent);
+        font-size: 28px;
+      }
+
+      .session-badge span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      #badgeSeconds {
+        display: inline;
+        color: var(--accent);
+        font-size: inherit;
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: minmax(360px, 1.12fr) minmax(280px, 0.88fr);
+        gap: 18px;
+      }
+
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 25px;
+        background: rgba(24, 28, 29, 0.94);
+        box-shadow: var(--shadow);
+      }
+
+      .drill {
+        padding: 26px;
+      }
+
+      .stage {
+        position: relative;
+        min-height: 292px;
+        padding: 0;
+        border-radius: 20px;
+        background: var(--card-soft);
+        text-align: center;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      #remaining {
+        position: absolute;
+        top: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: var(--accent);
+        direction: ltr;
+        font-size: 33px;
+        font-weight: bold;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.03em;
+      }
+
+      #command {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: calc(100% - 48px);
+        min-height: 72px;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        direction: ltr;
+        font-size: clamp(39px, 6vw, 60px);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1.1;
+      }
+
+      #countdown {
+        min-height: 23px;
+        min-width: 30px;
+        color: var(--muted);
+        direction: ltr;
+        font-size: 19px;
+        font-weight: bold;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        text-align: left;
+      }
+
+      .progress-line {
+        width: 100%;
+        height: 7px;
+        margin: 28px 0 12px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: #333a38;
+      }
+
+      #progress {
+        width: 0;
+        height: 100%;
+        background: var(--accent);
+        transition: width 300ms ease;
+      }
+
+      .buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 10px;
+        margin-top: 25px;
+      }
+
+      button {
+        min-height: 54px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        color: var(--text);
+        font: inherit;
+        font-size: 16px;
+        font-weight: bold;
+        background: #272d2c;
+        cursor: pointer;
+        transition: transform 100ms ease, background 100ms ease, opacity 100ms ease;
+      }
+
+      button:hover:not(:disabled) {
+        transform: translateY(-1px);
+        background: #313837;
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.42;
+      }
+
+      #start {
+        border-color: var(--accent);
+        background: var(--accent);
+      }
+
+      #start:hover:not(:disabled) {
+        background: var(--accent-deep);
+      }
+
+      aside {
+        padding: 25px;
+      }
+
+      h2 {
+        margin: 0 0 18px;
+        font-size: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      select {
+        width: 100%;
+        height: 47px;
+        margin-bottom: 22px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        color: var(--text);
+        font: inherit;
+        direction: ltr;
+        background: #222827;
+      }
+
+      .interval-setting {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 4px 0 26px;
+        padding: 15px;
+        border-radius: 13px;
+        background: var(--card-soft);
+      }
+
+      .interval-setting label {
+        margin: 0;
+        color: var(--text);
+      }
+
+      .interval-setting small {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+      }
+
+      .stepper {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        direction: ltr;
+      }
+
+      .stepper button {
+        min-height: 42px;
+        width: 42px;
+        font-size: 24px;
+        line-height: 1;
+      }
+
+      .speed-stepper {
+        direction: rtl;
+      }
+
+      .speed-stepper button {
+        width: auto;
+        min-width: 98px;
+        padding: 0 10px;
+        font-size: 14px;
+      }
+
+      .stepper output {
+        min-width: 45px;
+        color: var(--accent);
+        direction: ltr;
+        font-size: 22px;
+        font-weight: bold;
+        text-align: center;
+      }
+
+      .commands {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        direction: ltr;
+      }
+
+      .commands span {
+        padding: 7px 11px;
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        color: #dbe0da;
+        font-size: 13px;
+        background: #202625;
+      }
+
+      .note {
+        margin: 23px 0 0;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      @media (max-width: 780px) {
+        .drill-picker {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .drill-picker select {
+          width: 100%;
+        }
+
+        header {
+          align-items: start;
+          flex-direction: column;
+        }
+
+        main {
+          grid-template-columns: 1fr;
+        }
+
+        #remaining {
+          font-size: 29px;
+        }
+
+        .buttons {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <nav class="drill-picker" aria-label="בחירת דריל">
+        <label for="drillSelect">בחירת דריל</label>
+        <select id="drillSelect" aria-label="בחירת דריל">
+          <option value="defense-reaction" selected>Defense Reaction Drill</option>
+          <option value="defense-counter-level-1">Defense + Counter - Level 1</option>
+          <option value="defense-counter-level-2">Defense + Counter - Level 2</option>
+        </select>
+      </nav>
+
+      <header>
+        <div>
+          <span class="kicker" id="drillKicker">TIMED DEFENSE REACTION DRILL</span>
+          <h1 id="drillTitle">דריל תגובה קולי</h1>
+          <p id="drillDescription">שמע פקודה באנגלית, בצע את ההגנה, וחזור לעמדת מוצא לפני הפקודה הבאה.</p>
+        </div>
+        <div class="session-badge">
+          <strong id="badgeDuration">1:00</strong>
+          <span>משך הדריל / <span id="badgeSeconds">2s</span> שקט</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="card drill" aria-label="דריל">
+          <div class="stage">
+            <div id="status" class="sr-only" aria-live="polite">מוכן להתחלה</div>
+            <div id="remaining" aria-live="polite">1:00</div>
+            <div id="command" aria-live="assertive">Ready?</div>
+          </div>
+          <div class="progress-line"><div id="progress"></div></div>
+          <div id="countdown" aria-live="polite"></div>
+          <div class="buttons">
+            <button id="start" type="button">התחל דריל</button>
+            <button id="stop" type="button" disabled>עצור</button>
+            <button id="testVoice" type="button">בדוק קול</button>
+          </div>
+        </section>
+
+        <aside class="card">
+          <h2>הגדרות ופקודות</h2>
+          <label for="voice">קול אנגלי זמין</label>
+          <select id="voice" aria-label="קול אנגלי"></select>
+
+          <div class="interval-setting">
+            <div>
+              <label>משך הדריל</label>
+              <small>מ-10 שניות עד 5 דקות</small>
+            </div>
+            <div class="stepper" aria-label="בחירת משך הדריל">
+              <button id="decreaseDuration" type="button" aria-label="הפחת 10 שניות">-</button>
+              <output id="durationValue" aria-live="polite">1:00</output>
+              <button id="increaseDuration" type="button" aria-label="הוסף 10 שניות">+</button>
+            </div>
+          </div>
+
+          <div class="interval-setting">
+            <div>
+              <label>מהירות קול</label>
+              <small>מספר גבוה יותר = קול מהיר יותר</small>
+            </div>
+            <div class="stepper speed-stepper" aria-label="בחירת מהירות קול">
+              <button id="increaseSpeed" type="button" aria-label="האץ קול">מהר יותר +</button>
+              <output id="speedValue" aria-live="polite">1.2x</output>
+              <button id="decreaseSpeed" type="button" aria-label="האט קול">- איטי יותר</button>
+            </div>
+          </div>
+
+          <div class="interval-setting">
+            <div>
+              <label>שקט בין פקודות</label>
+              <small>בחר בין שנייה ל-10 שניות</small>
+            </div>
+            <div class="stepper" aria-label="בחירת זמן שקט בין פקודות">
+              <button id="decreaseSeconds" type="button" aria-label="הפחת שנייה">-</button>
+              <output id="secondsValue" aria-live="polite">2s</output>
+              <button id="increaseSeconds" type="button" aria-label="הוסף שנייה">+</button>
+            </div>
+          </div>
+
+          <div class="commands" id="commands" aria-label="רשימת פקודות"></div>
+          <p class="note" id="drillNote">
+            בכל פקודה מתבצעת הגרלה חדשה, כולל אפשרות לאותה פקודה ברצף.
+            ודא עם המאמן שלך שהטכניקה נכונה לפני תרגול מהיר.
+          </p>
+        </aside>
+      </main>
+    </div>
+
+    <script>
+      const DEFENSE_COMMANDS = [
+        "Block",
+        "Parry",
+        "Slip left",
+        "Slip right",
+        "Roll left",
+        "Roll right",
+        "Half step back",
+        "Half step forward",
+        "Half step right",
+        "Half step left"
+      ];
+      const LEVEL_1_COUNTER_COMMANDS = [
+        "Parry, Jab",
+        "Parry, Cross",
+        "Block, Jab",
+        "Block, Cross",
+        "Slip left, Cross",
+        "Slip right, Cross",
+        "Half step back, Jab",
+        "Half step back, Cross",
+        "Roll left, Lead hook",
+        "Roll right, Lead hook",
+        "Roll left, Rear uppercut",
+        "Roll right, Rear uppercut"
+      ];
+      const LEVEL_2_COUNTER_COMMANDS = [
+        ...LEVEL_1_COUNTER_COMMANDS,
+        "Parry, Jab, Cross",
+        "Parry, Cross, Lead hook",
+        "Block, Jab, Cross",
+        "Slip left, Cross, Lead hook",
+        "Slip left, Rear uppercut, Lead hook",
+        "Slip right, Cross, Lead hook",
+        "Slip right, Rear uppercut, Lead hook",
+        "Half step back, Cross, Lead hook",
+        "Half step right, Jab, Cross",
+        "Half step left, Jab, Cross",
+        "Roll left, Lead hook, Cross",
+        "Roll right, Lead hook, Cross",
+        "Roll left, Rear uppercut, Lead hook",
+        "Roll right, Rear uppercut, Lead hook"
+      ];
+      const DRILLS = {
+        "defense-reaction": {
+          kicker: "TIMED DEFENSE REACTION DRILL",
+          title: "דריל תגובה קולי",
+          description:
+            "שמע פקודה באנגלית, בצע את ההגנה, וחזור לעמדת מוצא לפני הפקודה הבאה.",
+          commands: DEFENSE_COMMANDS,
+          note:
+            "בכל פקודה מתבצעת הגרלה חדשה, כולל אפשרות לאותה פקודה ברצף. ודא עם המאמן שלך שהטכניקה נכונה לפני תרגול מהיר."
+        },
+        "defense-counter-level-1": {
+          kicker: "DEFENSE + COUNTER - LEVEL 1",
+          title: "הגנה וקאונטר - רמה 1",
+          description:
+            "הגנות אקראיות משולבות עם קאונטר בסיסי של מכה אחת בלבד.",
+          commands: LEVEL_1_COUNTER_COMMANDS,
+          note:
+            "בכ-70% מהפקודות תישמע הגנה ולאחריה מכה אחת; ביתר תישמע הגנה בלבד. תרגל Hook ו-Uppercut רק בטכניקה שאושרה עם המאמן שלך."
+        },
+        "defense-counter-level-2": {
+          kicker: "DEFENSE + COUNTER - LEVEL 2",
+          title: "הגנה וקאונטר - רמה 2",
+          description:
+            "הגנות בלבד משולבות עם קאונטר של מכה אחת או רצף מתקדם של שתי מכות.",
+          commands: LEVEL_2_COUNTER_COMMANDS,
+          note:
+            "שתי הפקודות הראשונות הן הגנות בלבד לחימום. לאחר מכן, בכ-70% מהפקודות תישמע הגנה עם קאונטר של מכה אחת או שתיים; ביתר תישמע הגנה בלבד. רצפי Hook ו-Uppercut מיועדים לתרגול רק לאחר אישור המאמן שלך."
+        }
+      };
+      const COMPLETION_MESSAGES = [
+        "Great job!",
+        "Good work!",
+        "Well done!",
+        "Nice work!",
+        "Strong finish!",
+        "Excellent effort!"
+      ];
+      const MIN_PAUSE_SECONDS = 1;
+      const MAX_PAUSE_SECONDS = 10;
+      const DEFAULT_PAUSE_SECONDS = 2;
+      const MIN_DURATION_SECONDS = 10;
+      const MAX_DURATION_SECONDS = 300;
+      const DURATION_STEP_SECONDS = 10;
+      const DEFAULT_DURATION_SECONDS = 60;
+      const PREP_SECONDS = 4;
+      const COMPLETION_DELAY_MS = 1000;
+      const MIN_SPEECH_RATE = 0.7;
+      const MAX_SPEECH_RATE = 2.5;
+      const SPEECH_RATE_STEP = 0.1;
+      const DEFAULT_SPEECH_RATE = 1.2;
+
+      const commandElement = document.querySelector("#command");
+      const statusElement = document.querySelector("#status");
+      const remainingElement = document.querySelector("#remaining");
+      const countdownElement = document.querySelector("#countdown");
+      const progressElement = document.querySelector("#progress");
+      const badgeDurationElement = document.querySelector("#badgeDuration");
+      const badgeSecondsElement = document.querySelector("#badgeSeconds");
+      const durationValueElement = document.querySelector("#durationValue");
+      const decreaseDurationButton = document.querySelector("#decreaseDuration");
+      const increaseDurationButton = document.querySelector("#increaseDuration");
+      const secondsValueElement = document.querySelector("#secondsValue");
+      const voiceSelect = document.querySelector("#voice");
+      const speedValueElement = document.querySelector("#speedValue");
+      const decreaseSpeedButton = document.querySelector("#decreaseSpeed");
+      const increaseSpeedButton = document.querySelector("#increaseSpeed");
+      const decreaseSecondsButton = document.querySelector("#decreaseSeconds");
+      const increaseSecondsButton = document.querySelector("#increaseSeconds");
+      const startButton = document.querySelector("#start");
+      const stopButton = document.querySelector("#stop");
+      const testButton = document.querySelector("#testVoice");
+      const commandsElement = document.querySelector("#commands");
+      const drillSelect = document.querySelector("#drillSelect");
+      const drillKickerElement = document.querySelector("#drillKicker");
+      const drillTitleElement = document.querySelector("#drillTitle");
+      const drillDescriptionElement = document.querySelector("#drillDescription");
+      const drillNoteElement = document.querySelector("#drillNote");
+
+      let voices = [];
+      let countdownTimer = null;
+      let durationTimer = null;
+      let prepTimer = null;
+      let completionTimer = null;
+      let drillEndsAt = null;
+      let running = false;
+      let preparing = false;
+      let finishing = false;
+      let trainingCommandSpeaking = false;
+      let trainingCommandCount = 0;
+      let pauseSeconds = DEFAULT_PAUSE_SECONDS;
+      let durationSeconds = DEFAULT_DURATION_SECONDS;
+      let speechRate = DEFAULT_SPEECH_RATE;
+
+      function populateVoices() {
+        voices = window.speechSynthesis
+          .getVoices()
+          .filter((voice) => voice.lang.toLowerCase().startsWith("en"));
+
+        voiceSelect.replaceChildren();
+        if (!voices.length) {
+          const option = new Option("Default English voice", "");
+          voiceSelect.add(option);
+          return;
+        }
+
+        voices.forEach((voice, index) => {
+          const label = `${voice.name} (${voice.lang})`;
+          voiceSelect.add(new Option(label, String(index)));
+        });
+      }
+
+      function selectedVoice() {
+        return voices[Number(voiceSelect.value)] || null;
+      }
+
+      function randomItem(items) {
+        return items[Math.floor(Math.random() * items.length)];
+      }
+
+      function selectedDrill() {
+        return DRILLS[drillSelect.value];
+      }
+
+      function updateSelectedDrill() {
+        const drill = selectedDrill();
+        drillKickerElement.textContent = drill.kicker;
+        drillTitleElement.textContent = drill.title;
+        drillDescriptionElement.textContent = drill.description;
+        drillNoteElement.textContent = drill.note;
+        commandsElement.replaceChildren();
+        drill.commands.forEach((command) => {
+          const chip = document.createElement("span");
+          chip.textContent = command;
+          commandsElement.append(chip);
+        });
+      }
+
+      function speak(text, onFinished) {
+        if (!("speechSynthesis" in window)) {
+          statusElement.textContent = "הדפדפן הזה אינו תומך בהקראה קולית";
+          stopDrill();
+          return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-US";
+        utterance.rate = speechRate;
+        utterance.pitch = 1;
+        utterance.voice = selectedVoice();
+        utterance.onend = onFinished;
+        utterance.onerror = (event) => {
+          if (event.error !== "canceled" && running) {
+            statusElement.textContent = "לא ניתן להשמיע קול. נסה לבחור קול אחר.";
+            stopDrill();
+          }
+        };
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+      }
+
+      function previewCommand() {
+        return randomItem(selectedDrill().commands);
+      }
+
+      function nextTrainingCommand() {
+        if (drillSelect.value === "defense-reaction") {
+          return randomItem(DEFENSE_COMMANDS);
+        }
+
+        if (
+          drillSelect.value === "defense-counter-level-2" &&
+          trainingCommandCount <= 2
+        ) {
+          return randomItem(DEFENSE_COMMANDS);
+        }
+
+        const commandPool =
+          drillSelect.value === "defense-counter-level-1"
+            ? LEVEL_1_COUNTER_COMMANDS
+            : LEVEL_2_COUNTER_COMMANDS;
+        return Math.random() < 0.7
+          ? randomItem(commandPool)
+          : randomItem(DEFENSE_COMMANDS);
+      }
+
+      function randomCompletionMessage() {
+        return COMPLETION_MESSAGES[
+          Math.floor(Math.random() * COMPLETION_MESSAGES.length)
+        ];
+      }
+
+      function formatDuration(totalSeconds) {
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        return `${minutes}:${String(seconds).padStart(2, "0")}`;
+      }
+
+      function drillInProgress() {
+        return running || preparing || finishing;
+      }
+
+      function updateDuration(change, resetDisplay = true) {
+        durationSeconds = Math.min(
+          MAX_DURATION_SECONDS,
+          Math.max(MIN_DURATION_SECONDS, durationSeconds + change)
+        );
+        const label = formatDuration(durationSeconds);
+        durationValueElement.textContent = label;
+        badgeDurationElement.textContent = label;
+        if (!drillInProgress() && resetDisplay) {
+          remainingElement.textContent = label;
+          progressElement.style.width = "0%";
+        }
+        decreaseDurationButton.disabled =
+          drillInProgress() || durationSeconds === MIN_DURATION_SECONDS;
+        increaseDurationButton.disabled =
+          drillInProgress() || durationSeconds === MAX_DURATION_SECONDS;
+      }
+
+      function updateTimeRemaining() {
+        if (!running) {
+          return;
+        }
+        const millisecondsLeft = Math.max(0, drillEndsAt - Date.now());
+        const secondsLeft = Math.ceil(millisecondsLeft / 1000);
+        const elapsedPercent =
+          ((durationSeconds * 1000 - millisecondsLeft) / (durationSeconds * 1000)) * 100;
+        remainingElement.textContent = formatDuration(secondsLeft);
+        progressElement.style.width = `${Math.min(100, elapsedPercent)}%`;
+        if (millisecondsLeft <= 0) {
+          reachTimeLimit();
+        }
+      }
+
+      function updatePauseSeconds(change) {
+        pauseSeconds = Math.min(
+          MAX_PAUSE_SECONDS,
+          Math.max(MIN_PAUSE_SECONDS, pauseSeconds + change)
+        );
+        const label = `${pauseSeconds}s`;
+        secondsValueElement.textContent = label;
+        badgeSecondsElement.textContent = label;
+        decreaseSecondsButton.disabled =
+          drillInProgress() || pauseSeconds === MIN_PAUSE_SECONDS;
+        increaseSecondsButton.disabled =
+          drillInProgress() || pauseSeconds === MAX_PAUSE_SECONDS;
+      }
+
+      function updateSpeechRate(change) {
+        speechRate = Math.min(
+          MAX_SPEECH_RATE,
+          Math.max(MIN_SPEECH_RATE, Math.round((speechRate + change) * 10) / 10)
+        );
+        speedValueElement.textContent = `${speechRate.toFixed(1)}x`;
+        decreaseSpeedButton.disabled =
+          drillInProgress() || speechRate === MIN_SPEECH_RATE;
+        increaseSpeedButton.disabled =
+          drillInProgress() || speechRate === MAX_SPEECH_RATE;
+      }
+
+      function unlockSettings(resetDurationDisplay = true) {
+        updateDuration(0, resetDurationDisplay);
+        updatePauseSeconds(0);
+        updateSpeechRate(0);
+        drillSelect.disabled = drillInProgress();
+      }
+
+      function announceCompletion() {
+        completionTimer = null;
+        finishing = false;
+        statusElement.textContent = "הדריל הסתיים";
+        commandElement.textContent = "Complete";
+        startButton.disabled = false;
+        stopButton.disabled = true;
+        testButton.disabled = false;
+        unlockSettings(false);
+        speak(`Workout complete. ${randomCompletionMessage()}`);
+      }
+
+      function scheduleCompletion() {
+        if (completionTimer) {
+          return;
+        }
+        completionTimer = window.setTimeout(announceCompletion, COMPLETION_DELAY_MS);
+      }
+
+      function reachTimeLimit() {
+        if (!running || finishing) {
+          return;
+        }
+        running = false;
+        preparing = false;
+        finishing = true;
+        window.clearInterval(countdownTimer);
+        window.clearInterval(durationTimer);
+        window.clearInterval(prepTimer);
+        countdownTimer = null;
+        durationTimer = null;
+        prepTimer = null;
+        statusElement.textContent = "הדריל מסתיים";
+        remainingElement.textContent = "0:00";
+        countdownElement.textContent = "";
+        progressElement.style.width = "100%";
+        if (!trainingCommandSpeaking) {
+          scheduleCompletion();
+        }
+      }
+
+      function sayNextCommand() {
+        if (!running) {
+          return;
+        }
+
+        if (Date.now() >= drillEndsAt) {
+          reachTimeLimit();
+          return;
+        }
+
+        trainingCommandCount += 1;
+        const command = nextTrainingCommand();
+        commandElement.textContent = command;
+        statusElement.textContent = "בצע עכשיו";
+        countdownElement.textContent = "";
+        trainingCommandSpeaking = true;
+        speak(command.replaceAll(", ", ". "), () => {
+          trainingCommandSpeaking = false;
+          if (finishing) {
+            scheduleCompletion();
+            return;
+          }
+          beginQuietPeriod();
+        });
+      }
+
+      function beginQuietPeriod() {
+        if (!running) {
+          return;
+        }
+
+        let seconds = pauseSeconds;
+        window.clearInterval(countdownTimer);
+        statusElement.textContent = "שקט - חזור לעמדה";
+        countdownElement.textContent = String(seconds);
+        countdownTimer = window.setInterval(() => {
+          seconds -= 1;
+          countdownElement.textContent = seconds > 0 ? String(seconds) : "";
+          if (seconds <= 0) {
+            window.clearInterval(countdownTimer);
+            countdownTimer = null;
+            sayNextCommand();
+          }
+        }, 1000);
+      }
+
+      function beginDrill() {
+        if (!preparing) {
+          return;
+        }
+        preparing = false;
+        running = true;
+        drillEndsAt = Date.now() + durationSeconds * 1000;
+        remainingElement.textContent = formatDuration(durationSeconds);
+        progressElement.style.width = "0%";
+        durationTimer = window.setInterval(updateTimeRemaining, 100);
+        sayNextCommand();
+      }
+
+      function startDrill() {
+        window.clearInterval(countdownTimer);
+        window.clearInterval(durationTimer);
+        window.clearInterval(prepTimer);
+        window.clearTimeout(completionTimer);
+        window.speechSynthesis.cancel();
+        running = false;
+        preparing = true;
+        finishing = false;
+        trainingCommandSpeaking = false;
+        trainingCommandCount = 0;
+        completionTimer = null;
+        remainingElement.textContent = formatDuration(durationSeconds);
+        progressElement.style.width = "0%";
+        startButton.disabled = true;
+        stopButton.disabled = false;
+        testButton.disabled = true;
+        unlockSettings();
+        let seconds = PREP_SECONDS;
+        statusElement.textContent = "התכונן - היכנס לסטנס";
+        commandElement.textContent = String(seconds);
+        countdownElement.textContent = "";
+        speak("Get ready");
+        prepTimer = window.setInterval(() => {
+          seconds -= 1;
+          if (seconds <= 0) {
+            window.clearInterval(prepTimer);
+            prepTimer = null;
+            beginDrill();
+            return;
+          }
+          commandElement.textContent = String(seconds);
+        }, 1000);
+      }
+
+      function stopDrill() {
+        running = false;
+        preparing = false;
+        window.clearInterval(countdownTimer);
+        window.clearInterval(durationTimer);
+        window.clearInterval(prepTimer);
+        window.clearTimeout(completionTimer);
+        countdownTimer = null;
+        durationTimer = null;
+        prepTimer = null;
+        completionTimer = null;
+        finishing = false;
+        trainingCommandSpeaking = false;
+        window.speechSynthesis.cancel();
+        statusElement.textContent = "הדריל נעצר";
+        countdownElement.textContent = "";
+        startButton.disabled = false;
+        stopButton.disabled = true;
+        testButton.disabled = false;
+        unlockSettings();
+      }
+
+      startButton.addEventListener("click", startDrill);
+      stopButton.addEventListener("click", stopDrill);
+      decreaseDurationButton.addEventListener("click", () => updateDuration(-DURATION_STEP_SECONDS));
+      increaseDurationButton.addEventListener("click", () => updateDuration(DURATION_STEP_SECONDS));
+      decreaseSpeedButton.addEventListener("click", () => updateSpeechRate(-SPEECH_RATE_STEP));
+      increaseSpeedButton.addEventListener("click", () => updateSpeechRate(SPEECH_RATE_STEP));
+      decreaseSecondsButton.addEventListener("click", () => updatePauseSeconds(-1));
+      increaseSecondsButton.addEventListener("click", () => updatePauseSeconds(1));
+      drillSelect.addEventListener("change", updateSelectedDrill);
+      testButton.addEventListener("click", () => {
+        if (drillInProgress()) {
+          return;
+        }
+        const testCommand = previewCommand();
+        commandElement.textContent = testCommand;
+        statusElement.textContent = "בדיקת קול";
+        speak(testCommand.replaceAll(", ", ". "), () => {
+          statusElement.textContent = "מוכן להתחלה";
+        });
+      });
+
+      if ("speechSynthesis" in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      } else {
+        voiceSelect.add(new Option("Speech unavailable", ""));
+        startButton.disabled = true;
+        testButton.disabled = true;
+        statusElement.textContent = "הקראה קולית אינה זמינה בדפדפן זה";
+      }
+      updateSelectedDrill();
+      updateDuration(0);
+      updatePauseSeconds(0);
+      updateSpeechRate(0);
+    </script>
+  </body>
+</html>
